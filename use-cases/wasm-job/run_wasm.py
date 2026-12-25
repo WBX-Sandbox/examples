@@ -23,5 +23,7 @@ job.wait(timeout=120)
 print(job.log_text().strip())
 
 receipt = job.receipt()
+if job.status != "completed":
+    raise SystemExit(f"job {job.status}: {receipt['error']['message']}")
 print(f"run time {receipt['duration_ms']} ms · cost {receipt['cost']['amount']} {receipt['cost']['currency']}")
 print("isolation:", receipt["security"]["isolation"])
