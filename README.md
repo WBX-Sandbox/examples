@@ -17,10 +17,12 @@ MCP server: `https://sandbox.wbx.cz/mcp`
 
 | Client | How |
 |---|---|
-| **claude.ai / Claude desktop** | Customize → Connectors → *Add custom connector* → name `WBX Sandbox`, URL `https://sandbox.wbx.cz/mcp` → sign in and *Allow access*. In a chat: **+** → Connectors → turn on WBX Sandbox. |
-| **Claude Code** | `claude mcp add --transport http wbxsandbox https://sandbox.wbx.cz/mcp`, then `/mcp` and sign in. |
-| **ChatGPT** | Settings → Apps & Connectors → Advanced → *Developer mode* on → *Create*: URL `https://sandbox.wbx.cz/mcp`, authentication OAuth. |
-| **Other MCP clients** | See [mcp/](mcp/) for API-key and stdio setups. |
+| **Claude** (web, desktop) | Customize → Connectors → *Browse connectors* → search for “WBX” → *Connect* → sign in and *Allow access*. In a chat: **+** → Connectors → turn on WBX Sandbox. |
+| **ChatGPT** | Search for “WBX” under Apps → *Connect* → sign in and *Allow access*. In a new chat pick WBX Sandbox from the **+** menu. |
+| **Claude Code, Cursor, VS Code, Codex CLI, Gemini CLI** | `npx @wbx-sandbox/connect` finds the tools on your computer, shows what it will change and asks first. |
+| **Other MCP clients** | See [mcp/](mcp/) for adding the server by hand, API-key and stdio setups. |
+
+Menus differ a little between versions; the current steps with pictures are on [Connect your AI assistant](https://sandbox.wbx.cz/docs/connect).
 
 Then just ask, for example:
 
@@ -31,7 +33,7 @@ More tested prompts: [mcp/prompts.md](mcp/prompts.md).
 ## Use the Python SDK
 
 ```bash
-pip install wbxsandbox               # Python 3.9+, no dependencies
+pip install -U wbxsandbox            # 0.24 or newer, Python 3.9+, no dependencies
 export WBXSANDBOX_URL=https://sandbox.wbx.cz
 export WBXSANDBOX_API_KEY=...        # portal → API keys
 ```
@@ -74,12 +76,19 @@ Every use case has a README with the equivalent prompt for Claude or ChatGPT, so
 | [05_network_rules.py](sdk/05_network_rules.py) | No network, or an allowlist of domains |
 | [06_background_job.py](sdk/06_background_job.py) | Fire-and-forget job, logs, result files with SHA-256 check |
 | [07_batch_dependencies.py](sdk/07_batch_dependencies.py) | Batch where job B consumes job A's result |
-| [08_pause_resume.py](sdk/08_pause_resume.py) | Pause, resume and extend a sandbox |
+| [08_pause_resume.py](sdk/08_pause_resume.py) | Pause for a short break, resume and extend a sandbox |
 | [09_budget_and_compute.py](sdk/09_budget_and_compute.py) | Read budget, billing currency and compute classes (read-only) |
 | [10_webhook_verify.py](sdk/10_webhook_verify.py) | Verify a signed job webhook (offline) |
 | [11_metrics.py](sdk/11_metrics.py) | CPU and memory of a sandbox: an hour of history and a live stream |
 | [12_signed_receipt.py](sdk/12_signed_receipt.py) | Signed execution receipt of a job and checking its signature |
-| [13_desktop.py](sdk/13_desktop.py) | Desktop & Computer Use (beta): open a browser window, click, take a screenshot |
+| [13_desktop.py](sdk/13_desktop.py) ¹ | Desktop & Computer Use: open a browser window, click, take a screenshot |
+| [14_sleep_and_wake.py](sdk/14_sleep_and_wake.py) | A named sandbox that falls asleep and wakes up with its files and running programs |
+| [15_snapshot_and_clone.py](sdk/15_snapshot_and_clone.py) | Prepare an environment once, start new sandboxes from it |
+| [16_published_app.py](sdk/16_published_app.py) ¹ | Publish an app at a permanent public address |
+| [17_schedule_and_webhook.py](sdk/17_schedule_and_webhook.py) ¹ | A job that runs on a schedule or when a webhook is called |
+| [18_secrets.py](sdk/18_secrets.py) | Use a saved API token without seeing its value |
+
+¹ Paid plans, and accounts that have topped up at least US$15 in total.
 
 Run any of them with `python sdk/01_hello.py`.
 
@@ -89,15 +98,19 @@ The examples cover the most common tasks. The platform does more – each item l
 
 | Feature | |
 |---|---|
-| [Sleep and wake](https://sandbox.wbx.cz/docs/sandboxes/sleep) | Named sandboxes fall asleep with their files instead of being destroyed; the next request wakes them. |
+| [Sleep and wake](https://sandbox.wbx.cz/docs/sandboxes/sleep) | Named sandboxes fall asleep with their files and running programs; the next request wakes them. |
 | [Network and IPv6](https://sandbox.wbx.cz/docs/sandboxes/network) | Allowlists, no network, or a public IPv6 address of the sandbox's own. |
+| [Snapshots and clones](https://sandbox.wbx.cz/docs/sandboxes/snapshots) | Save a prepared disk, start new sandboxes from it, or make up to 10 copies in one call. |
+| [Published apps](https://sandbox.wbx.cz/docs/sandboxes/apps) ¹ | A permanent public address, or your own domain, for an app in a sandbox. |
+| [Schedules and webhooks](https://sandbox.wbx.cz/docs/jobs/schedules) ¹ | Jobs that run by themselves, each run with its own price limit. |
+| [Secrets](https://sandbox.wbx.cz/docs/sandboxes/secrets) | API tokens passed to a sandbox by name and masked in the output. |
 | [Execution receipts](https://sandbox.wbx.cz/docs/jobs/receipts) | Every job records what ran, on which template build, with input and output checksums – signed by WBX with Ed25519. |
 | [Passing files between jobs](https://sandbox.wbx.cz/docs/jobs/inputs) | Result files of one job become the inputs of the next, without downloading them. |
 | [Metrics](https://sandbox.wbx.cz/docs/sandboxes/metrics) | CPU, memory, network and disk of a running sandbox – an hour of history and a live stream. |
-| [Desktop & Computer Use](https://sandbox.wbx.cz/docs/sandboxes/desktop) (beta) | A Linux desktop your agent controls with screenshots, mouse and keyboard; enabled per team on request. |
+| [Desktop & Computer Use](https://sandbox.wbx.cz/docs/sandboxes/desktop) ¹ | A Linux desktop your agent controls with screenshots, mouse and keyboard. |
 | [Terminal](https://sandbox.wbx.cz/docs/sandboxes/terminal) | `wbx connect SB_ID` opens a shell in a running sandbox. |
 | [TypeScript SDK](https://github.com/WBX-Sandbox/wbxsandbox-js) | `npm install wbxsandbox` – the same features for Node.js, Deno and Bun. |
-| Agent frameworks | [OpenAI Agents SDK](https://github.com/WBX-Sandbox/openai-agents-wbxsandbox) and [LangChain Deep Agents](https://github.com/WBX-Sandbox/langchain-wbxsandbox) backends. |
+| Agent frameworks | [OpenAI Agents SDK](https://github.com/WBX-Sandbox/openai-agents-wbxsandbox), [LangChain Deep Agents](https://github.com/WBX-Sandbox/langchain-wbxsandbox), [Mastra](https://github.com/WBX-Sandbox/mastra) and [TanStack AI](https://github.com/WBX-Sandbox/tanstack-ai). |
 
 The portal's [Examples](https://sandbox.wbx.cz/docs/examples) page has more copy-paste recipes.
 
@@ -114,7 +127,7 @@ The portal's [Examples](https://sandbox.wbx.cz/docs/examples) page has more copy
 use-cases/   complete tasks, each with README, prompt and script
 sdk/         one script per SDK feature
 mcp/         client setup and tested prompts for AI assistants
-tests/       offline checks (no API key, no network) – run by CI
+tests/       offline checks (no API key, no network) – run by CI, also against the newest SDK
 ```
 
 ```bash
