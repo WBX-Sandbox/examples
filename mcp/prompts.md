@@ -22,4 +22,4 @@ Prompts we ran in claude.ai with the WBX Sandbox connector (November 2026). Each
 
 - Say **"in a WBX sandbox"** explicitly – assistants often have their own built-in code tool.
 - For large data, give a **URL** rather than an attachment: the sandbox downloads it directly, while an attachment has to be copied through the chat.
-- Shared links carry an access token and stop working when the sandbox ends (ask the assistant to extend it if needed).
+- Shared links carry an access token and stop working when the sandbox ends (ask the assistant to extend it if needed). For a permanent address without a token ask it to *publish* the app – paid plans, and accounts that have topped up at least US$15.
