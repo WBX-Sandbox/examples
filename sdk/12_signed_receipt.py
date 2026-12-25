@@ -15,5 +15,5 @@ key = next(k["public_key"] for k in receipt_keys() if k["key_id"] == signed["key
 checked = verify_receipt(signed, public_key=key)
 r = checked["execution_receipt"]
 print("signed at:", checked["signed_at"], "with key", checked["key_id"])
-print("command SHA-256:", r.get("command_sha"))
+print("command SHA-256:", r["inputs"]["command_sha256"])
 print("template:", r.get("template"), "image", (r.get("template_build") or {}).get("image_digest"))

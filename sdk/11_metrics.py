@@ -16,7 +16,7 @@ with Sandbox.create(timeout=300) as sb:
 
     h = sb.metrics_history()
     for s in h["samples"]:
-        print(f"{s['t']}: CPU {s['cpu_pct']:.0f} %, memory {s['mem_mb']} MB")
+        print(f"{time.strftime('%H:%M:%S', time.localtime(s['t'] / 1000))}  CPU {s['cpu_pct']:.0f} %, memory {s['mem_mb']} MB")
 
     # live: first the stored samples (since=0), then a new one every 10 s; stop after three new ones
     seen = 0

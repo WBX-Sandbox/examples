@@ -1,4 +1,6 @@
 """A background job: submit it, let it run without an open connection, then read logs and result files."""
+import os
+
 from _env import check_env, cost_limit
 from wbxsandbox import run_job
 
@@ -18,8 +20,8 @@ job.wait(timeout=300)
 print("status:", job.summary()["status"])
 print("log:", job.log_text().strip())
 
-data = job.download("output/primes.txt", "primes.txt")   # SHA-256 is checked
-print("downloaded primes.txt:", len(data), "bytes")
+job.download("output/primes.txt", "primes.txt")   # saved to disk, SHA-256 is checked; without the 2nd argument it returns bytes
+print("downloaded primes.txt:", os.path.getsize("primes.txt"), "bytes")
 
 receipt = job.receipt()
 print(f"run time {receipt['duration_ms']} ms, cost {receipt['cost']['amount']} {receipt['cost']['currency']}")

@@ -1,4 +1,7 @@
-"""Pause a sandbox (memory and files are kept, you don't pay while paused), resume it, extend its lifetime."""
+"""Pause a sandbox (memory and files are kept, no compute is billed while paused), resume it, extend its lifetime.
+
+A pause is for a short break: the sandbox keeps its slot and its lifetime keeps running.
+To come back hours or days later let it sleep instead – see 14_sleep_and_wake.py."""
 from _env import check_env
 from wbxsandbox import Sandbox
 

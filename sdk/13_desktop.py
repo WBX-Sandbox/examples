@@ -1,4 +1,6 @@
-"""Desktop & Computer Use (beta, enabled per team on request): open a browser window, click, type and take a screenshot.
+"""Desktop & Computer Use: open a browser window, click and take a screenshot.
+
+Available on paid plans and to accounts that have topped up at least US$15 in total.
 
 Watch it live in the portal: Sandboxes → Desktop."""
 from _env import check_env
@@ -7,7 +9,7 @@ from wbxsandbox import Sandbox, features
 check_env()
 
 if not features().get("desktop"):
-    raise SystemExit("Desktop & Computer Use is not enabled for your account – it is a beta, enabled on request.")
+    raise SystemExit("Desktop & Computer Use needs a paid plan or at least US$15 of top-ups in total: https://sandbox.wbx.cz/docs/sandboxes/desktop")
 
 with Sandbox.create(template="desktop", timeout=600) as sb:
     # programs on the screen run as the desktop user, in the background
