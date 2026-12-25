@@ -8,4 +8,9 @@ def _unavailable(*args, **kwargs):
 
 Sandbox = type("Sandbox", (), {"create": staticmethod(_unavailable)})
 SandboxError = RuntimeError
-run_job = run_batch = get_budget = batch_input = compute_preferences = runtimes = _unavailable
+
+
+def __getattr__(name):      # every other function of the SDK
+    if name.startswith("__"):
+        raise AttributeError(name)
+    return _unavailable
