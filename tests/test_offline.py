@@ -1,6 +1,8 @@
-"""Offline checks: every script parses, keys are never hard-coded, and the webhook example runs.
-No API key and no network are used."""
+"""Offline checks: every script parses, keys are never hard-coded, no script starts without a key, and the
+names and arguments the scripts use exist in the installed SDK. No API key and no network are used."""
 import ast
+import importlib.util
+import inspect
 import re
 import subprocess
 import sys
@@ -30,12 +32,50 @@ class OfflineChecks(unittest.TestCase):
         """Without WBXSANDBOX_API_KEY the scripts stop with a clear message before contacting anything."""
         stub = ROOT / "tests" / "_stub"
         env = {"PATH": "", "PYTHONPATH": str(stub)}
-        for path in [ROOT / "sdk" / "01_hello.py", ROOT / "use-cases" / "big-dataset" / "analyze.py",
-                     ROOT / "use-cases" / "ai-data-analyst" / "analyst.py"]:
+        offline = {"_env.py", "10_webhook_verify.py"}
+        for path in [p for p in SCRIPTS if p.name not in offline]:
             with self.subTest(script=path.name):
                 r = subprocess.run([sys.executable, str(path)], env=env, capture_output=True, text=True, cwd=path.parent)
                 self.assertNotEqual(r.returncode, 0)
                 self.assertIn("WBXSANDBOX_API_KEY", r.stderr)
+
+
+@unittest.skipUnless(importlib.util.find_spec("wbxsandbox"), "the SDK is not installed (pip install wbxsandbox)")
+class RealSdk(unittest.TestCase):
+    """The scripts against the installed SDK: a renamed function, method or argument fails here, not at the reader."""
+
+    def test_names_and_arguments_exist(self):
+        import wbxsandbox as sdk
+        for path in SCRIPTS:
+            tree = ast.parse(path.read_text(encoding="utf-8"))
+            names = {a.name for n in ast.walk(tree) if isinstance(n, ast.ImportFrom) and n.module == "wbxsandbox" for a in n.names}
+            for name in names:
+                with self.subTest(script=path.name, name=name):
+                    self.assertTrue(hasattr(sdk, name), f"wbxsandbox has no {name}")
+            for call in (n for n in ast.walk(tree) if isinstance(n, ast.Call)):
+                f = call.func
+                if isinstance(f, ast.Name) and f.id in names:                  # run_job(...)
+                    target = getattr(sdk, f.id)
+                elif isinstance(f, ast.Attribute) and isinstance(f.value, ast.Name) and f.value.id in names:   # Sandbox.create(...)
+                    target = getattr(getattr(sdk, f.value.id), f.attr, None)
+                elif isinstance(f, ast.Attribute) and isinstance(f.value, ast.Name) and f.value.id in {"sb", "job", "batch"}:
+                    cls = {"sb": sdk.Sandbox, "job": sdk.Job, "batch": sdk.Batch}[f.value.id]
+                    target = getattr(cls, f.attr, None)
+                else:
+                    continue
+                with self.subTest(script=path.name, line=call.lineno):
+                    self.assertIsNotNone(target, f"line {call.lineno}: {ast.unparse(f)} is not in the SDK")
+                    params = inspect.signature(target).parameters
+                    if any(p.kind is p.VAR_KEYWORD for p in params.values()):
+                        continue
+                    for kw in (k.arg for k in call.keywords if k.arg):
+                        self.assertIn(kw, params, f"line {call.lineno}: {ast.unparse(f)} has no argument {kw}")
+
+    def test_webhook_example_runs(self):
+        r = subprocess.run([sys.executable, str(ROOT / "sdk" / "10_webhook_verify.py")], capture_output=True, text=True)
+        self.assertEqual(r.returncode, 0, r.stderr)
+        self.assertIn("genuine payload accepted: True", r.stdout)
+        self.assertIn("tampered payload accepted: False", r.stdout)
 
 
 class AnalystLoop(unittest.TestCase):
